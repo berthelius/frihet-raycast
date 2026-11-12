@@ -493,6 +493,25 @@ export function formatProvenancedAmount(p: ProvenancedAmount): string {
   return `${p.amount.toFixed(2)} ${p.currency}`;
 }
 
+export function formatAmountSource(
+  provenance: ProvenancedAmount["provenance"],
+): string {
+  switch (provenance) {
+    case "stored_field":
+    case "stored":
+      return "Stored total";
+    case "derived_from_items":
+    case "derived_from_lines":
+      return "Calculated from line items";
+    case "business_context_summary":
+      return "Workspace summary";
+    case "mixed_currency_unconverted":
+      return "Separate currency totals";
+    case "unavailable":
+      return "Unavailable";
+  }
+}
+
 export function formatCurrencyAmount(
   amount: number | null | undefined,
   currency = "EUR",
