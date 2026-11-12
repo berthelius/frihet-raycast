@@ -8,7 +8,7 @@ import {
   showToast,
   Toast,
 } from "@raycast/api";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FrihetApiError } from "./lib/frihet-client.js";
 import {
   clearActiveWorkspaceCache,
@@ -23,17 +23,32 @@ export default function SwitchWorkspaceCommand() {
   const [baseUrl, setBaseUrl] = useState<string>("https://api.frihet.io/v1");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<FrihetApiError | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const loadWorkspaceStatus = useCallback(async (bypassCache = false) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setIsLoading(true);
     setError(null);
     try {
       const api = createClientFromPreferences();
       setTenantHash(api.tenantNamespace);
       setBaseUrl(api.baseUrl);
-      const ctx = await api.getBusinessContext({ bypassCache });
+      const ctx = await api.getBusinessContext({
+        bypassCache,
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted || abortRef.current !== controller) return;
       setContext(ctx);
     } catch (err) {
+      if (
+        controller.signal.aborted ||
+        abortRef.current !== controller ||
+        (err instanceof FrihetApiError && err.errorCode === "request_aborted")
+      ) {
+        return;
+      }
       const apiErr =
         err instanceof FrihetApiError
           ? err
@@ -45,12 +60,15 @@ export default function SwitchWorkspaceCommand() {
       setContext(null);
       setError(apiErr);
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted && abortRef.current === controller) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     void loadWorkspaceStatus();
+    return () => abortRef.current?.abort();
   }, [loadWorkspaceStatus]);
 
   const stats = globalTenantCache.getStats();
