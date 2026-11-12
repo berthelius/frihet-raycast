@@ -9,7 +9,7 @@ import {
   Toast,
 } from "@raycast/api";
 import { useCallback, useEffect, useState } from "react";
-import { buildFrihetDeepLink, FrihetApiError } from "./lib/frihet-client.js";
+import { FrihetApiError } from "./lib/frihet-client.js";
 import {
   clearActiveWorkspaceCache,
   createClientFromPreferences,
@@ -74,7 +74,8 @@ export default function SwitchWorkspaceCommand() {
     "",
     "## Cross-Workspace Safety Guarantee",
     "- Every cached response and in-flight `AbortController` is bound to the SHA-256 fingerprint of `(apiBaseUrl, apiKey)`.",
-    "- Changing the API key in Raycast Extension Preferences or running **Purge Workspace Cache** immediately aborts all pending requests and wipes all cached records.",
+    "- Reopen the command after changing your API key. The client clears the previous workspace cache before using the new credentials.",
+    "- **Purge Workspace Cache** aborts pending requests and clears this command's in-memory cache before refreshing the workspace.",
     "- Zero customer or financial records are ever persisted to unencrypted disk.",
   ].join("\n");
 
@@ -165,7 +166,7 @@ export default function SwitchWorkspaceCommand() {
               />
               <Action.OpenInBrowser
                 title="Open Frihet API Key Settings"
-                url={buildFrihetDeepLink("dashboard")}
+                url="https://app.frihet.io/settings/api"
               />
             </ActionPanel>
           }
