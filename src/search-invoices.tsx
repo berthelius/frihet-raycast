@@ -316,7 +316,6 @@ export default function SearchInvoicesCommand() {
               id={inv.id}
               icon={{ source: Icon.Document, tintColor: badge.color }}
               title={docNum}
-              subtitle={inv.clientName}
               accessories={[
                 { tag: { value: badge.value, color: badge.color } },
                 {

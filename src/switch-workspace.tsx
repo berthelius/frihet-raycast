@@ -83,18 +83,19 @@ export default function SwitchWorkspaceCommand() {
   const planName = context?.plan?.name ?? context?.plan?.tier ?? "—";
 
   const detailMarkdown = [
-    `# Workspace & Tenant Isolation (\`AUTH-02\`)`,
+    "# Connected Workspace",
     "",
-    `**Connected Business:** ${businessName}  `,
-    `**Tenant Cache Namespace (SHA-256):** \`${tenantHash}\`  `,
-    `**Cache Generation:** \`${stats.generation}\` · **Cached Entries:** \`${stats.cachedEntryCount}\`  `,
-    `**API Endpoint:** \`${baseUrl}\`  `,
+    `**${businessName}**  `,
+    `**Currency:** ${currency} · **Plan:** ${planName}  `,
+    `**Fiscal zone:** ${fiscalZone}`,
     "",
-    "## Cross-Workspace Safety Guarantee",
-    "- Every cached response and in-flight `AbortController` is bound to the SHA-256 fingerprint of `(apiBaseUrl, apiKey)`.",
-    "- Reopen the command after changing your API key. The client clears the previous workspace cache before using the new credentials.",
-    "- **Purge Workspace Cache** aborts pending requests and clears this command's in-memory cache before refreshing the workspace.",
-    "- Zero customer or financial records are ever persisted to unencrypted disk.",
+    "## Workspace Cache",
+    "Cached records stay in memory and are kept separate for each API key. Reopen the command after changing your key to connect to the new workspace.",
+    "",
+    "**Purge Workspace Cache** cancels pending requests, clears this command's cached records and refreshes the connection.",
+    "",
+    `**API:** ${baseUrl}  `,
+    `**Connection fingerprint:** \`${tenantHash}\``,
   ].join("\n");
 
   return (
@@ -107,13 +108,14 @@ export default function SwitchWorkspaceCommand() {
             tintColor: error ? Color.Red : Color.Green,
           }}
           title={businessName}
-          subtitle={`Namespace: ${tenantHash}`}
           accessories={[
             {
               tag: {
                 value: error
                   ? `Error ${error.statusCode}`
-                  : `${currency} · ${planName}`,
+                  : context
+                    ? "Connected"
+                    : "Connecting",
                 color: error ? Color.Red : Color.Green,
               },
             },
@@ -128,32 +130,11 @@ export default function SwitchWorkspaceCommand() {
               metadata={
                 <List.Item.Detail.Metadata>
                   <List.Item.Detail.Metadata.Label
-                    title="Business Name"
-                    text={businessName}
-                  />
-                  <List.Item.Detail.Metadata.Label
-                    title="Currency"
-                    text={currency}
-                  />
-                  <List.Item.Detail.Metadata.Label
-                    title="Fiscal Zone"
-                    text={String(fiscalZone)}
-                  />
-                  <List.Item.Detail.Metadata.Label
-                    title="Plan"
-                    text={String(planName)}
-                  />
-                  <List.Item.Detail.Metadata.Separator />
-                  <List.Item.Detail.Metadata.Label
-                    title="Tenant Namespace"
-                    text={tenantHash}
-                  />
-                  <List.Item.Detail.Metadata.Label
                     title="Cached Entries"
                     text={String(stats.cachedEntryCount)}
                   />
                   <List.Item.Detail.Metadata.Label
-                    title="Cache Generation"
+                    title="Generation"
                     text={String(stats.generation)}
                   />
                 </List.Item.Detail.Metadata>
