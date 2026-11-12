@@ -270,6 +270,38 @@ function buildPartialMultiPageWorkspaceClient(): BriefClientPort {
 }
 
 describe("BRIEF-01 — Operational Business Brief Engine", () => {
+  test("default cutoff follows the local calendar across midnight and month boundaries", async (t) => {
+    const originalTimezone = process.env.TZ;
+    process.env.TZ = "Europe/Stockholm";
+    t.mock.timers.enable({
+      apis: ["Date"],
+      now: new Date("2026-11-12T23:30:00Z"),
+    });
+    try {
+      const brief = await generateOperationalBusinessBrief(
+        buildCompleteQaWorkspaceClient([]),
+      );
+      assert.equal(brief.coverage.asOfDate, "2026-11-13");
+      assert.equal(brief.coverage.referenceMonth, "2026-11");
+
+      t.mock.timers.setTime(new Date("2026-11-30T23:30:00Z").getTime());
+      const nextMonth = await generateOperationalBusinessBrief(
+        buildCompleteQaWorkspaceClient([]),
+      );
+      assert.equal(nextMonth.coverage.asOfDate, "2026-12-01");
+      assert.equal(nextMonth.coverage.referenceMonth, "2026-12");
+
+      const explicit = await generateOperationalBusinessBrief(
+        buildCompleteQaWorkspaceClient([]),
+        { asOfDate: "2026-10-28" },
+      );
+      assert.equal(explicit.coverage.asOfDate, "2026-10-28");
+    } finally {
+      if (originalTimezone === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTimezone;
+    }
+  });
+
   test("Scenario 1 (Complete Coverage): separates drafts, issued revenue, paid, and outstanding (overdue vs on-time), and does NOT flag non-deductible expenses as errors", async () => {
     const calls: string[] = [];
     const brief = await generateOperationalBusinessBrief(
