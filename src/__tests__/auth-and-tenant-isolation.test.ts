@@ -124,6 +124,36 @@ describe("AUTH-01 & REL-01 — Authentication, Error Recovery & Redirect Contain
 });
 
 describe("AUTH-02 — Cross-Tenant Cache Isolation & In-Flight Request Cancellation", () => {
+  test("clearing credentials or selecting an invalid endpoint purges the previous workspace and aborts pending work", async () => {
+    for (const replacement of [
+      { apiKey: "   " },
+      { apiKey: "fri_new_workspace", apiBaseUrl: "https://invalid.example/v1" },
+    ]) {
+      const cache = new TenantScopedCache();
+      const client = new FrihetRestClient({
+        apiKey: "fri_previous_workspace",
+        cache,
+        fetchImpl: async () =>
+          new Response(
+            JSON.stringify({ business: { name: "Previous workspace" } }),
+          ),
+      });
+      await client.getBusinessContext();
+      const pending = cache.beginRequest(client.tenantNamespace, "pending");
+      assert.equal(cache.getStats().cachedEntryCount, 1);
+
+      assert.throws(
+        () => new FrihetRestClient({ ...replacement, cache }),
+        FrihetApiError,
+      );
+
+      assert.equal(pending.controller.signal.aborted, true);
+      assert.equal(cache.getStats().activeNamespace, "unauthenticated");
+      assert.equal(cache.getStats().cachedEntryCount, 0);
+      assert.equal(cache.get(client.tenantNamespace, "context"), undefined);
+    }
+  });
+
   test("switching workspaces during a pending search aborts Tenant A request and prevents cross-tenant cache leakage", async () => {
     const sharedCache = new TenantScopedCache();
     let tenantASignal: AbortSignal | undefined;

@@ -572,8 +572,10 @@ export class FrihetRestClient {
   private readonly timeoutMs: number;
 
   constructor(options: FrihetClientOptions) {
+    this.cache = options.cache ?? globalTenantCache;
     const cleanKey = (options.apiKey ?? "").trim();
     if (!cleanKey) {
+      this.cache.activateNamespace("unauthenticated");
       throw new FrihetApiError(
         401,
         "missing_api_key",
@@ -581,10 +583,14 @@ export class FrihetRestClient {
       );
     }
     this.apiKey = cleanKey;
-    this.baseUrl = validateSafeApiBaseUrl(
-      options.apiBaseUrl ?? DEFAULT_API_BASE_URL,
-    );
-    this.cache = options.cache ?? globalTenantCache;
+    try {
+      this.baseUrl = validateSafeApiBaseUrl(
+        options.apiBaseUrl ?? DEFAULT_API_BASE_URL,
+      );
+    } catch (error) {
+      this.cache.activateNamespace("unauthenticated");
+      throw error;
+    }
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
     this.timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
     this.tenantNamespace = computeTenantNamespace(this.baseUrl, this.apiKey);
