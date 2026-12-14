@@ -1,6 +1,6 @@
 # Frihet ERP for Raycast
 
-> **Raycast Store Status:** Initial extension submitted and under active review in [raycast/extensions#33017](https://github.com/raycast/extensions/pull/33017).
+> **Raycast Store:** Available in the [Raycast Store](https://www.raycast.com/viktor_berthelius/frihet).
 
 Search invoices, inspect client CRM timelines, browse products, and generate a deterministic operational business brief from [Frihet ERP](https://frihet.io) directly inside Raycast on macOS.
 
@@ -14,9 +14,10 @@ Search invoices, inspect client CRM timelines, browse products, and generate a d
 
 ## Getting Started (Native Raycast Commands)
 
-1. Sign in to [app.frihet.io](https://app.frihet.io) and navigate to **Settings → API Keys** (`https://app.frihet.io/settings/api`).
-2. Generate a Frihet API key starting with `fri_...`.
-3. Open any Frihet command in Raycast and paste your `fri_...` API key into the **Frihet API Key** preference (`type: "password"`).
+1. [Install Frihet from the Raycast Store](https://www.raycast.com/viktor_berthelius/frihet).
+2. Sign in to [app.frihet.io](https://app.frihet.io) and navigate to **Settings → API Keys** (`https://app.frihet.io/settings/api`).
+3. Generate a Frihet API key starting with `fri_...`.
+4. Open any Frihet command in Raycast and paste your `fri_...` API key into the **Frihet API Key** preference (`type: "password"`).
 
 All native commands authenticate directly against `https://api.frihet.io/v1` using your `X-API-Key` header and work on **Raycast Free** without requiring a Raycast Pro or Raycast AI subscription.
 
